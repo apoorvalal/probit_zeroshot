@@ -1,0 +1,66 @@
+---
+title: "Compiled Probit Regression Demo"
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+    toc: true
+    page-layout: full
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Overview
+
+This report demonstrates the three probit estimators described in `probit.pdf`:
+
+- Newton-Raphson maximum likelihood
+- Albert-Chib Gibbs sampling
+- Random-walk Metropolis-Hastings
+
+```{python}
+import pandas as pd
+
+import probit_zeroshot as pz
+```
+
+## Single Dataset Fit
+
+```{python}
+dataset = pz.simulate_probit_data(1_000, seed=123)
+
+mle = pz.fit_mle(dataset.X, dataset.y)
+gibbs = pz.fit_gibbs(dataset.X, dataset.y, n_iter=2_000, burn_in=500, seed=124)
+mh = pz.fit_mh(dataset.X, dataset.y, n_iter=5_000, burn_in=1_000, scale=2.5, seed=125)
+
+summary = pd.DataFrame(
+    [
+        {"method": "truth", "beta_0": dataset.true_beta[0], "beta_1": dataset.true_beta[1]},
+        {"method": "mle", "beta_0": mle.coefficients[0], "beta_1": mle.coefficients[1]},
+        {"method": "gibbs", "beta_0": gibbs.posterior_mean[0], "beta_1": gibbs.posterior_mean[1]},
+        {"method": "mh", "beta_0": mh.posterior_mean[0], "beta_1": mh.posterior_mean[1]},
+    ]
+)
+summary
+```
+
+```{python}
+mh.acceptance_rate
+```
+
+## Small Monte Carlo Check
+
+The PDF calls for a larger simulation study. The table below runs a smaller development-sized check so the report stays quick to render.
+
+```{python}
+study = pz.monte_carlo_study(
+    sample_sizes=(200, 500),
+    replications=25,
+    gibbs_kwargs={"n_iter": 1_500, "burn_in": 300},
+    mh_kwargs={"n_iter": 3_000, "burn_in": 600, "scale": 2.5},
+    seed=999,
+)
+pd.DataFrame(study)
+```

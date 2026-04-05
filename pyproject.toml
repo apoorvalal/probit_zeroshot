@@ -1,0 +1,49 @@
+[build-system]
+requires = [
+    "cmake>=3.28",
+    "numpy>=1.26",
+    "pybind11>=2.12",
+    "scikit-build-core>=0.10",
+]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "probit-zeroshot"
+version = "0.1.0"
+description = "Compiled probit regression estimators with Newton-Raphson, Gibbs, and Metropolis-Hastings implementations."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26"]
+
+[project.scripts]
+probit-demo = "probit_zeroshot.cli:main"
+
+[tool.scikit-build]
+build-dir = "build/{wheel_tag}"
+cmake.source-dir = "."
+wheel.packages = ["src/probit_zeroshot"]
+sdist.include = [
+    "CMakeLists.txt",
+    "src/cpp/probit.cpp",
+    "src/cpp/probit.hpp",
+    "src/cpp/bindings.cpp",
+    "examples/run_demo.py",
+    "reports/probit_demo.qmd",
+    "probit.pdf",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.2.0",
+    "matplotlib>=3.10.8",
+    "nbclient>=0.10.4",
+    "nbformat>=5.10.4",
+    "pandas>=3.0.2",
+    "pytest>=9.0.2",
+    "pyyaml>=6.0.3",
+    "statsmodels>=0.14.6",
+]
